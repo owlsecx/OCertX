@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocertx"
+version = "2.1"
+description = "X.509 certificate inspector for TLS and PKI analysis"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+
+[project.optional-dependencies]
+full = ["cryptography"]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OCertX = "ocertx.cli:main"
+
+[tool.setuptools]
+packages = ["ocertx"]
