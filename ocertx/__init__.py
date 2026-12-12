@@ -1,23 +1,13 @@
-"""OCertX — X.509 Certificate Inspector."""
+# OCertX — SSL/TLS certificate inspector.
+#
+# Inspects certificates from a live TLS host or a local PEM/DER file: parses the
+# chain, validity, key/signature algorithms and SANs, checks OCSP revocation and
+# certificate pins, and flags weak or risky configurations.
+#
+# Author  : khaled.s.haddad
+# Website : owlsec.org
 
-from .ui import TOOL, VERSION, DEV, SITE
-
-_ORDER = ['ui', 'live', 'certs', 'display', 'ocsp', 'reports', 'actions', 'cli']
-
-def _share_namespace():
-    """Give every module the same names the original single file had, so
-    later helpers are visible to earlier ones at call time."""
-    import importlib
-    mods = []
-    ns = {}
-    for name in _ORDER:
-        mod = importlib.import_module(f"{__name__}.{name}")
-        mods.append(mod)
-        ns.update({k: v for k, v in vars(mod).items() if not k.startswith("__")})
-    for mod in mods:
-        vars(mod).update(ns)
-
-_share_namespace()
-
-__all__ = ["TOOL", "VERSION", "DEV", "SITE"]
-
+__version__ = "v2.1"
+__author__ = "khaled.s.haddad"
+__website__ = "owlsec.org"
+__license__ = "GPL-3.0"

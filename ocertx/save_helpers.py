@@ -1,10 +1,62 @@
-from .reports import *  # noqa: F401,F403
-from . import reports as _reports
-globals().update({k: v for k, v in vars(_reports).items() if not k.startswith("__")})
+from __future__ import annotations
 
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 1 — LIVE TLS INSPECTION
-# ═══════════════════════════════════════════════════════════════
+from .app import ExtensionOID, NameOID, default_backend, dsa, ec, rsa, serialization, x509
+
+import base64
+import concurrent.futures
+import csv
+import datetime
+import json
+from pathlib import Path
+from urllib.parse import urlparse
+
+from .app import HAVE_CRYPTO
+from .banner import _ask, show_banner
+from .certificate_parsing import _days_until, _expiry_color, _fingerprint, _hostname_matches, _load_all_pem_certs, _load_cert_file, _parse_cert_crypto, _parse_cert_dict, _spki_pin
+from .display_helpers import _cert_score, _print_cert_summary, _print_score
+from .identity import OUTPUT_DIR, TOOL, VERSION
+from .ocsp_revocation_check import _check_ocsp
+from .olog_design_system import C, SEP2, _err, _hit, _info, _ok, _pad, _warn, color, pause
+from .ssl_live_fetch import _fetch_chain, _fetch_live_cert
+
+def _save_report(host, port, info, fps,
+                  proto, cipher, score, label):
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    safe_host = "".join(c if c.isalnum() or c in "-._" else "_" for c in str(host))
+    out   = OUTPUT_DIR / f"ocert_{safe_host}_{stamp}.json"
+    data  = {
+        "tool":         TOOL,
+        "version":      VERSION,
+        "ts":           datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "host":         host,
+        "port":         port,
+        "tls_protocol": proto,
+        "cipher":       cipher[0] if cipher else "",
+        "score":        score,
+        "rating":       label,
+        "fingerprints": fps,
+        "certificate":  info,
+    }
+    out.write_text(
+        json.dumps(data, indent=2, default=str),
+        encoding="utf-8")
+    _ok(f"JSON saved → {out}")
+    return out
+
+
+def _save_expiry_csv(results: list) -> Path:
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    out   = OUTPUT_DIR / f"ocert_expiry_{stamp}.csv"
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["host", "days", "not_after", "status", "error"])
+        w.writeheader()
+        for r in results:
+            w.writerow({k: r.get(k, "") for k in w.fieldnames})
+    _ok(f"CSV saved → {out}")
+    return out
+
 
 def action_live(host_arg=None, port_arg=None):
     show_banner()
@@ -80,10 +132,6 @@ def action_live(host_arg=None, port_arg=None):
         pause()
 
 
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 2 — INSPECT CERT FILE
-# ═══════════════════════════════════════════════════════════════
-
 def action_file():
     show_banner()
     print(color("  ┌─ INSPECT CERTIFICATE FILE", C.YELLOW + C.BOLD))
@@ -145,10 +193,6 @@ def action_file():
         _save_report(Path(path).name, 0, info, fps, "", None, 0, "")
     pause()
 
-
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 3 — CHAIN INSPECTION
-# ═══════════════════════════════════════════════════════════════
 
 def action_chain():
     show_banner()
@@ -236,10 +280,6 @@ def action_chain():
     print(SEP2)
     pause()
 
-
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 4 — EXPIRY MONITOR  (concurrent)
-# ═══════════════════════════════════════════════════════════════
 
 def _check_one_expiry(host_entry: str, warn_days: int) -> dict:
     host = host_entry
@@ -384,10 +424,6 @@ def action_expiry():
     pause()
 
 
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 5 — FINGERPRINT VERIFY
-# ═══════════════════════════════════════════════════════════════
-
 def action_fingerprint():
     show_banner()
     print(color("  ┌─ FINGERPRINT VERIFICATION", C.YELLOW + C.BOLD))
@@ -447,10 +483,6 @@ def action_fingerprint():
     print(SEP2)
     pause()
 
-
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 6 — CSR INSPECTION
-# ═══════════════════════════════════════════════════════════════
 
 def action_csr():
     show_banner()
@@ -564,10 +596,6 @@ def action_csr():
     pause()
 
 
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 7 — OCSP REVOCATION CHECK
-# ═══════════════════════════════════════════════════════════════
-
 def action_ocsp():
     show_banner()
     print(color("  ┌─ OCSP REVOCATION CHECK", C.YELLOW + C.BOLD))
@@ -641,10 +669,6 @@ def action_ocsp():
     pause()
 
 
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 8 — EXPORT CERTIFICATE
-# ═══════════════════════════════════════════════════════════════
-
 def action_export():
     show_banner()
     print(color("  ┌─ EXPORT CERTIFICATE", C.YELLOW + C.BOLD))
@@ -712,11 +736,6 @@ def action_export():
     print(SEP2)
     pause()
 
-
-
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 9 — SPKI PIN GENERATOR  (NEW)
-# ═══════════════════════════════════════════════════════════════
 
 def action_pins():
     show_banner()
@@ -797,10 +816,6 @@ def action_pins():
         _ok(f"Saved → {out}")
     pause()
 
-
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 10 — CERTIFICATE COMPARE  (NEW)
-# ═══════════════════════════════════════════════════════════════
 
 def action_compare():
     show_banner()
@@ -903,10 +918,6 @@ def action_compare():
     pause()
 
 
-# ═══════════════════════════════════════════════════════════════
-#  ACTION 11 — PEM/DER CONVERT & BUNDLE SPLIT  (NEW)
-# ═══════════════════════════════════════════════════════════════
-
 def action_convert():
     show_banner()
     print(color("  ┌─ PEM ↔ DER CONVERT & BUNDLE SPLIT", C.YELLOW + C.BOLD))
@@ -1002,117 +1013,3 @@ def action_convert():
     print()
     print(SEP2)
     pause()
-
-
-# ═══════════════════════════════════════════════════════════════
-#  HELP
-# ═══════════════════════════════════════════════════════════════
-
-def show_help():
-    show_banner()
-    print(color("""
-  ╔══════════════════════════════════════════════════════════╗
-  ║                  OCert v2.1 — HELP                       ║
-  ╠══════════════════════════════════════════════════════════╣
-  ║                                                          ║
-  ║  ┌─ MODULES                                              ║
-  ║  │  1  Live TLS        — connect & inspect cert live     ║
-  ║  │  2  Cert File       — parse PEM / DER / bundles       ║
-  ║  │  3  Chain Inspect   — full chain + TLS ratings        ║
-  ║  │  4  Expiry Monitor  — concurrent bulk expiry check    ║
-  ║  │  5  Fingerprint     — verify against trusted value    ║
-  ║  │  6  CSR Inspect     — parse certificate signing req   ║
-  ║  │  7  OCSP Check      — live revocation status check    ║
-  ║  │  8  Export Cert     — save live cert as PEM/DER/chain ║
-  ║  │  9  SPKI Pins       — RFC 7469 pin-sha256 generator   ║
-  ║  │  A  Cert Compare    — diff two hosts or cert files    ║
-  ║  │  B  Convert/Split   — PEM↔DER + bundle split          ║
-  ║                                                          ║
-  ║  ┌─ CERTIFICATE FIELDS                                   ║
-  ║  │  Subject CN/O/OU/C  ·  Issuer CN/O                    ║
-  ║  │  Validity + days    ·  Key type + bits                ║
-  ║  │  Sig algorithm      ·  SANs  ·  Key Usage / EKU       ║
-  ║  │  Serial  ·  Is CA   ·  OCSP URL  ·  Wildcard flag     ║
-  ║                                                          ║
-  ║  ┌─ SECURITY SCORE                                       ║
-  ║  │  EXCELLENT  90+   Valid + RSA-2048+ + SHA-256         ║
-  ║  │  GOOD       70+   Minor issues                        ║
-  ║  │  MODERATE   50+   Expiring soon / weak TLS            ║
-  ║  │  POOR       30+   Weak key or SHA-1                   ║
-  ║  │  CRITICAL   <30   Expired, MD5, or SSLv2/3            ║
-  ║  │  Penalties: wildcard -5, TLS 1.0 -20, TLS 1.1 -10    ║
-  ║                                                          ║
-  ║  ┌─ CLI USAGE                                            ║
-  ║  │  python OCertX.py --file cert.pem                     ║
-  ║  │  python OCertX.py --pins cert.pem                     ║
-  ║  │  python OCertX.py --host example.com --port 8443      ║
-  ║                                                          ║
-  ║  ┌─ OUTPUT  →  ocert_output/ (JSON + CSV)                ║
-  ║                                                          ║
-  ║  ┌─ OPTIONAL                                             ║
-  ║  │  pip install cryptography                             ║
-  ╚══════════════════════════════════════════════════════════╝
-""", C.CYAN))
-    pause()
-
-
-# ═══════════════════════════════════════════════════════════════
-#  MAIN MENU
-# ═══════════════════════════════════════════════════════════════
-
-def main_menu():
-    while True:
-        show_banner()
-        crypto_s = (color("✔ cryptography", C.GREEN)
-                    if HAVE_CRYPTO
-                    else color("○ cryptography not found — pip install cryptography", C.DIM))
-        print(f"  {crypto_s}")
-        print()
-
-        items = [
-            ("1", "Live TLS Inspect",   "connect & inspect certificate"),
-            ("2", "Certificate File",   "parse PEM or DER file / bundles"),
-            ("3", "Chain Inspection",   "full chain + TLS protocol rating"),
-            ("4", "Expiry Monitor",     "concurrent bulk expiry check"),
-            ("5", "Fingerprint Verify", "compare against trusted fingerprint"),
-            ("6", "CSR Inspect",        "parse certificate signing request"),
-            ("7", "OCSP Check",         "live revocation status check"),
-            ("8", "Export Cert",        "save live cert as PEM/DER/chain"),
-            ("9", "SPKI Pin Generator", "RFC 7469 pin-sha256 for pinning"),
-            ("A", "Cert Compare",       "diff two hosts or cert files"),
-            ("B", "Convert / Split",    "PEM↔DER convert & bundle split"),
-        ]
-        for k, name, desc in items:
-            print(f"  {color(f'[{k}]', C.CYAN)}  {color(name, C.WHITE):<26} "
-                  f"{color(f'─ {desc}', C.DIM)}")
-
-        print()
-        print(f"  {color('[H]', C.YELLOW)}  {color('Help', C.YELLOW)}"
-              f"                        "
-              f"{color('[X]', C.RED)}  {color('Exit', C.RED)}")
-        print()
-        print(SEP)
-
-        choice = input(color("[»] Select: ", C.CYAN)).strip().upper()
-
-        if   choice == "1": action_live()
-        elif choice == "2": action_file()
-        elif choice == "3": action_chain()
-        elif choice == "4": action_expiry()
-        elif choice == "5": action_fingerprint()
-        elif choice == "6": action_csr()
-        elif choice == "7": action_ocsp()
-        elif choice == "8": action_export()
-        elif choice == "9": action_pins()
-        elif choice == "A": action_compare()
-        elif choice == "B": action_convert()
-        elif choice == "H": show_help()
-        elif choice in ("X", "Q", "0"):
-            clear()
-            print(color(f"\n  [✔] OCert closed.  {DEV}  ·  {SITE}\n", C.CYAN))
-            sys.exit(0)
-        else:
-            _warn("Invalid choice.")
-            time.sleep(0.6)
-
-

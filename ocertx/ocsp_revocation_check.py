@@ -1,10 +1,10 @@
-from .display import *  # noqa: F401,F403
-from . import display as _display
-globals().update({k: v for k, v in vars(_display).items() if not k.startswith("__")})
+from __future__ import annotations
 
-# ═══════════════════════════════════════════════════════════════
-#  OCSP REVOCATION CHECK
-# ═══════════════════════════════════════════════════════════════
+from .app import SHA1, crypto_ocsp, default_backend, serialization, x509
+
+import urllib.request
+
+from .app import HAVE_CRYPTO
 
 def _check_ocsp(cert_der: bytes, issuer_der: bytes,
                 ocsp_url: str, timeout: int = 8) -> dict:
@@ -52,5 +52,3 @@ def _check_ocsp(cert_der: bytes, issuer_der: bytes,
 
     except Exception as e:
         return {"status": f"error: {e}", "revoked": None}
-
-

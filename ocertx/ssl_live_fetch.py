@@ -1,10 +1,11 @@
-from .ui import *  # noqa: F401,F403
-from . import ui as _ui
-globals().update({k: v for k, v in vars(_ui).items() if not k.startswith("__")})
+from __future__ import annotations
 
-# ═══════════════════════════════════════════════════════════════
-#  SSL LIVE FETCH
-# ═══════════════════════════════════════════════════════════════
+from .app import serialization
+
+import socket
+import ssl
+
+from .app import HAVE_CRYPTO
 
 def _fetch_live_cert(host: str, port: int = 443,
                      timeout: int = 10) -> tuple:
@@ -53,5 +54,3 @@ def _fetch_chain(host: str, port: int = 443,
                     return [der] if der else []
     except Exception:
         return []
-
-

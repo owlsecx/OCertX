@@ -1,10 +1,15 @@
-from .live import *  # noqa: F401,F403
-from . import live as _live
-globals().update({k: v for k, v in vars(_live).items() if not k.startswith("__")})
+from __future__ import annotations
 
-# ═══════════════════════════════════════════════════════════════
-#  CERTIFICATE PARSING
-# ═══════════════════════════════════════════════════════════════
+from .app import ExtensionOID, NameOID, default_backend, dsa, ec, rsa, serialization, x509
+
+import base64
+import datetime
+import hashlib
+from pathlib import Path
+
+from .app import HAVE_CRYPTO, _CRYPTO_VERSION
+from .identity import EKU_NAMES
+from .olog_design_system import C
 
 def _fingerprint(der: bytes) -> dict:
     return {
@@ -12,6 +17,7 @@ def _fingerprint(der: bytes) -> dict:
         "SHA-1":   hashlib.sha1(der).hexdigest(),
         "MD5":     hashlib.md5(der).hexdigest(),
     }
+
 
 def _spki_pin(der: bytes) -> str:
     """Compute RFC 7469 SPKI pin-sha256 (base64). Requires cryptography."""
@@ -26,6 +32,7 @@ def _spki_pin(der: bytes) -> str:
         return base64.b64encode(hashlib.sha256(spki).digest()).decode("ascii")
     except Exception:
         return ""
+
 
 def _load_cert_file(path: str) -> bytes:
     """Load PEM or DER cert file and return DER bytes."""
@@ -42,6 +49,7 @@ def _load_cert_file(path: str) -> bytes:
                 body.append(line.strip())
         return base64.b64decode("".join(body))
     return raw
+
 
 def _load_all_pem_certs(raw: bytes) -> list:
     """Split a PEM bundle into a list of DER certificate bytes."""
@@ -76,6 +84,7 @@ def _load_all_pem_certs(raw: bytes) -> list:
                 continue
     return certs
 
+
 def _hostname_matches(hostname: str, info: dict) -> tuple:
     """Check if hostname matches cert CN/SANs (incl. wildcards)."""
     import fnmatch
@@ -104,8 +113,10 @@ def _hostname_matches(hostname: str, info: dict) -> tuple:
             return True, name, "exact match"
     return False, "", f"no match among {len(candidates)} name(s)"
 
+
 def _now_utc():
     return datetime.datetime.now(datetime.timezone.utc)
+
 
 def _days_until(dt: datetime.datetime) -> int:
     now = _now_utc()
@@ -113,11 +124,13 @@ def _days_until(dt: datetime.datetime) -> int:
         dt = dt.replace(tzinfo=datetime.timezone.utc)
     return (dt - now).days
 
+
 def _expiry_color(days: int) -> str:
     if days < 0:    return C.RED + C.BOLD
     elif days < 30: return C.RED
     elif days < 90: return C.ORANGE
     else:           return C.GREEN
+
 
 def _parse_cert_dict(cert_dict: dict) -> dict:
     """Parse ssl.getpeercert() into clean dict."""
@@ -309,5 +322,3 @@ def _parse_cert_crypto(der: bytes) -> dict:
         result["spki_pin_sha256"] = pin
 
     return result
-
-

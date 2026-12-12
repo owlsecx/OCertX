@@ -1,10 +1,20 @@
-from .actions import *  # noqa: F401,F403
-from . import actions as _actions
-globals().update({k: v for k, v in vars(_actions).items() if not k.startswith("__")})
+from __future__ import annotations
+import sys
 
-# ═══════════════════════════════════════════════════════════════
-#  CLI ENTRY POINT
-# ═══════════════════════════════════════════════════════════════
+from .identity import DEV
+from .olog_design_system import clear
+
+import argparse
+from pathlib import Path
+
+from .app import HAVE_CRYPTO
+from .banner import show_banner
+from .certificate_parsing import _fingerprint, _load_all_pem_certs, _parse_cert_crypto, _spki_pin
+from .display_helpers import _cert_score, _print_cert_summary, _print_score
+from .identity import SITE, TOOL, VERSION
+from .main_menu import main_menu
+from .olog_design_system import C, SEP2, _err, _hit, color
+from .save_helpers import action_live
 
 def main():
     parser = argparse.ArgumentParser(
@@ -74,3 +84,15 @@ def _cli_pins(target: str):
         print(f"  [{i}] {cn}")
         _hit("pin-sha256", pin, C.GREEN)
     print(SEP2)
+
+
+def run() -> None:
+    try:
+        main()
+    except EOFError:
+        print(color(f"\n\n  [✔] {TOOL} closed.  {DEV}  ·  {SITE}\n", C.GREEN))
+        sys.exit(0)
+    except KeyboardInterrupt:
+        clear()
+        print(color(f"\n  [!] OCert interrupted.  {DEV}  ·  {SITE}\n", C.YELLOW))
+        sys.exit(0)

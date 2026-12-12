@@ -1,10 +1,9 @@
-from .certs import *  # noqa: F401,F403
-from . import certs as _certs
-globals().update({k: v for k, v in vars(_certs).items() if not k.startswith("__")})
+from __future__ import annotations
 
-# ═══════════════════════════════════════════════════════════════
-#  DISPLAY HELPERS
-# ═══════════════════════════════════════════════════════════════
+import datetime
+
+from .certificate_parsing import _days_until, _expiry_color
+from .olog_design_system import C, _hit, _warn, color
 
 def _print_cert_summary(info: dict, fps: dict,
                          proto: str = "", cipher: tuple = None):
@@ -199,5 +198,3 @@ def _print_score(score, label, score_col, issues):
           f"{color(label, score_col + C.BOLD)}")
     for iss in issues:
         _warn(iss)
-
-

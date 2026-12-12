@@ -1,0 +1,14 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OCert
+GenericName=X.509 Certificate Inspector
+Comment=X.509 Certificate Inspector (TLS/PKI Analysis)
+Exec=OCertX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=OCipher;
+Keywords=OCert;OCertX;owlsec;certificate;tls;pki;
+StartupNotify=true
