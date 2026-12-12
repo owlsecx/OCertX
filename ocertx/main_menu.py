@@ -59,7 +59,7 @@ def main_menu():
         elif choice == "H": show_help()
         elif choice in ("X", "Q", "0"):
             clear()
-            print(color(f"\n  [✔] OCert closed.  {DEV}  ·  {SITE}\n", C.CYAN))
+            print(color(f"\n  [✔] OCertX closed.  {DEV}  ·  {SITE}\n", C.CYAN))
             sys.exit(0)
         else:
             _warn("Invalid choice.")

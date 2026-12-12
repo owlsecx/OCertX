@@ -3,7 +3,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=OCert
+Name=OCertX
 GenericName=X.509 Certificate Inspector
 Comment=X.509 Certificate Inspector (TLS/PKI Analysis)
 Exec=OCertX

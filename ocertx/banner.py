@@ -12,7 +12,7 @@ def show_banner():
  ██║   ██║██║     ██╔══╝  ██╔══██╗   ██║
  ╚██████╔╝╚██████╗███████╗██║  ██║   ██║
   ╚═════╝  ╚═════╝╚══════╝╚═╝  ╚═╝   ╚═╝""", C.CYAN))
-    print(color("  OCert", C.CYAN + C.BOLD) +
+    print(color("  OCertX", C.CYAN + C.BOLD) +
           color(f"  —  X.509 Certificate Inspector  {VERSION}", C.WHITE))
     print(color(f"  {DEV}", C.CYAN) + color(f"  ·  {SITE}", C.CYAN))
     print(SEP)

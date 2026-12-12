@@ -10,11 +10,11 @@ live TLS host or local PEM/DER · chain & validity · key/signature algorithms �
   <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
   <img src="https://img.shields.io/badge/Deps-cryptography%20(optional)-0a0a0a?style=flat-square&labelColor=b30000"/>
   <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
-  <img src="https://img.shields.io/badge/Version-2.1-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OCertX/releases/tag/v2.1"><b>⬇️ Download v2.1</b></a> ·
+  <a href="https://github.com/owlsecx/OCertX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -70,7 +70,7 @@ offline for local files. That is OCertX.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OCertX` from the
-[v2.1 release](https://github.com/owlsecx/OCertX/releases/tag/v2.1):
+[v1.0 release](https://github.com/owlsecx/OCertX/releases/tag/v1.0):
 
 ```bash
 chmod +x OCertX

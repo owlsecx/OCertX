@@ -19,7 +19,7 @@ from .save_helpers import action_live
 def main():
     parser = argparse.ArgumentParser(
         prog="OCertX",
-        description=f"OCert {VERSION} — X.509 Certificate Inspector  |  {SITE}")
+        description=f"{TOOL} {VERSION} — X.509 Certificate Inspector  |  {SITE}")
     parser.add_argument("--host", help="Run live TLS inspection (non-interactive)")
     parser.add_argument("--port", type=int, default=443, help="Port (default 443)")
     parser.add_argument("--file", metavar="PATH", help="Inspect a local PEM/DER cert file")
@@ -94,5 +94,5 @@ def run() -> None:
         sys.exit(0)
     except KeyboardInterrupt:
         clear()
-        print(color(f"\n  [!] OCert interrupted.  {DEV}  ·  {SITE}\n", C.YELLOW))
+        print(color(f"\n  [!] OCertX interrupted.  {DEV}  ·  {SITE}\n", C.YELLOW))
         sys.exit(0)
