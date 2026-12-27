@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-TOOL    = "OCertX"
+TOOL    = "OCert"
 
 
-VERSION = "v1.0"
+VERSION = "2.0.0"
 
 
 DEV     = "khaled.s.haddad"
